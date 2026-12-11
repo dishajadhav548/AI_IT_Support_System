@@ -27,9 +27,8 @@ The system automates helpdesk ticket triaging by extracting NLP features from pr
 12. [Application Screens & User Workflows](#12-application-screens--user-workflows)
 13. [Actual Model Evaluation & Comparison Results](#13-actual-model-evaluation--comparison-results)
 14. [Testing Suite](#14-testing-suite)
-15. [Preparation & Q&A](preparation--qa)
-16. [Project Limitations](#16-project-limitations)
-17. [Future Scope](#17-future-scope)
+15. [Project Limitations](#16-project-limitations)
+16. [Future Scope](#17-future-scope)
 
 ---
 
@@ -366,32 +365,6 @@ python -m unittest discover tests
 - `test_06_similarity_engine_top_3`: Verifies Cosine Similarity mathematical calculations and recommendation extraction.
 - `test_database.py`: Tests password hashing, registration, duplicate protection, ticket insertion, and live aggregation.
 - `test_routes.py`: Tests all Flask HTTP endpoints, employee workflow, admin RBAC protection, and input validation.
-
----
-
-## 15. Preparation & Q&A
-
-### Q1: Why did you use TF-IDF instead of simple Bag of Words (CountVectorizer)?
-> **Answer:** CountVectorizer only counts word occurrences, which allows common words to dominate. **TF-IDF (Term Frequency-Inverse Document Frequency)** penalizes terms that appear across many documents (like *"issue"*, *"computer"*) while elevating terms that are uniquely descriptive for a specific category (like *"deadlock"*, *"phishing"*, *"vlan"*, *"swollen"*).
-
-### Q2: Why Logistic Regression and Linear SVM instead of Deep Learning (like BERT or LSTM)?
-> **Answer:** For enterprise IT ticket triaging with short text descriptions (~10-15 words) and realistic dataset sizes (~360 records), linear models with TF-IDF converge quickly, avoid overfitting, achieve high interpretability, run inferences in under 5 milliseconds on standard CPU hardware, and are completely explainable in an academic viva.
-
-### Q3: How is Cosine Similarity computed, and why is it preferred over Euclidean distance?
-> **Answer:** Euclidean distance depends on document length (a longer description might have high Euclidean distance simply due to length). **Cosine Similarity** measures the cosine of the angle between two normalized vectors in multi-dimensional space, capturing thematic orientation regardless of document length.
-
-### Q4: How is password security implemented?
-> **Answer:** Passwords are never stored in plain text. We utilize Werkzeug's `generate_password_hash` which generates cryptographically secure salted hashes (using `scrypt`/`pbkdf2:sha256`). When logging in, `check_password_hash` verifies the hash.
-
-### Q5: How do the Admin Dashboard charts update dynamically?
-> **Answer:** Dashboard numbers and charts are not hardcoded. The `get_dashboard_analytics()` function executes SQL `COUNT` and `GROUP BY` aggregation queries on `tickets` in SQLite. These values are passed into Jinja2 templates and rendered dynamically using Chart.js.
-
----
-
-## 16. Project Limitations
-1. **Dataset Scope:** The prototype uses a 360-record synthetic dataset covering 8 common categories. Real enterprise environments may encounter niche edge-case categories.
-2. **Language Support:** Preprocessing and stopword filters currently support English language text only.
-3. **No Active Directory / LDAP Integration:** Relies on local SQLite authentication rather than enterprise single sign-on (SSO).
 
 ---
 
