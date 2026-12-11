@@ -1,0 +1,80 @@
+{
+    "model_type": "Sentiment Classification",
+    "selected_model": "Logistic Regression (Balanced)",
+    "classes": [
+        "Negative",
+        "Neutral",
+        "Positive"
+    ],
+    "test_samples_total": 72,
+    "comparison": {
+        "Logistic Regression (Balanced)": {
+            "accuracy": 65.28,
+            "f1_macro": 63.72,
+            "precision_macro": 67.35,
+            "recall_macro": 61.39
+        },
+        "Linear SVM (Balanced)": {
+            "accuracy": 62.5,
+            "f1_macro": 58.97,
+            "precision_macro": 63.33,
+            "recall_macro": 57.5
+        }
+    },
+    "winner_metrics": {
+        "accuracy": 65.28,
+        "precision": 67.35,
+        "recall": 61.39,
+        "f1_score": 63.72,
+        "confusion_matrix": [
+            [
+                32,
+                8,
+                0
+            ],
+            [
+                13,
+                10,
+                1
+            ],
+            [
+                0,
+                3,
+                5
+            ]
+        ],
+        "classification_report": {
+            "Negative": {
+                "precision": 0.7111111111111111,
+                "recall": 0.8,
+                "f1-score": 0.7529411764705882,
+                "support": 40.0
+            },
+            "Neutral": {
+                "precision": 0.47619047619047616,
+                "recall": 0.4166666666666667,
+                "f1-score": 0.4444444444444444,
+                "support": 24.0
+            },
+            "Positive": {
+                "precision": 0.8333333333333334,
+                "recall": 0.625,
+                "f1-score": 0.7142857142857143,
+                "support": 8.0
+            },
+            "accuracy": 0.6527777777777778,
+            "macro avg": {
+                "precision": 0.6735449735449736,
+                "recall": 0.6138888888888889,
+                "f1-score": 0.6372237784002489,
+                "support": 72.0
+            },
+            "weighted avg": {
+                "precision": 0.646384479717813,
+                "recall": 0.6527777777777778,
+                "f1-score": 0.6458138811079988,
+                "support": 72.0
+            }
+        }
+    }
+}

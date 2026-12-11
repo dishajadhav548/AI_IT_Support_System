@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Create IT Support Ticket | AI IT Support System{% endblock %}
+
+{% block content %}
+<div class="container py-3 py-md-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <!-- Breadcrumb -->
+      <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="{{ url_for('employee_dashboard') }}" class="text-decoration-none">Dashboard</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Create Ticket</li>
+        </ol>
+      </nav>
+
+      <div class="card card-custom p-3 p-sm-4 p-md-5 shadow-sm">
+        <div class="d-flex align-items-center gap-3 mb-4 border-bottom pb-3">
+          <div class="brand-icon flex-shrink-0">
+            <i class="bi bi-robot"></i>
+          </div>
+          <div>
+            <h3 class="fw-bold mb-0 fs-4 fs-md-3">Describe Your IT Problem</h3>
+            <p class="text-muted small mb-0">Our Machine Learning models will automatically analyze category, priority, sentiment, and recommend immediate solutions.</p>
+          </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('create_ticket') }}" id="ticketForm">
+          <div class="mb-3">
+            <label for="title" class="form-label fw-semibold text-secondary small">Ticket Subject / Title</label>
+            <input type="text" class="form-control form-control-lg fs-6" id="title" name="title" 
+                   placeholder="e.g. Cannot connect to company VPN from home office" required autofocus>
+          </div>
+
+          <div class="mb-3">
+            <label for="description" class="form-label fw-semibold text-secondary small">Detailed Problem Description</label>
+            <textarea class="form-control" id="description" name="description" rows="5" 
+                      placeholder="Please provide full details of what happened, any error messages, affected applications or hardware, and what you were doing when the issue started..." required></textarea>
+            <div class="d-flex flex-wrap justify-content-between gap-1 mt-1">
+              <small class="text-muted"><i class="bi bi-info-circle me-1"></i>Be descriptive for accurate AI category and similarity matching.</small>
+              <small class="text-muted text-nowrap" id="charCount">0 characters</small>
+            </div>
+          </div>
+
+          <!-- Sample issue quick-fill buttons -->
+          <div class="p-3 bg-light rounded-3 mb-4 border">
+            <span class="small fw-semibold text-secondary d-block mb-2"><i class="bi bi-lightning-charge text-warning me-1"></i>Quick-Test Sample Issues (Click to populate):</span>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="populateSample('Network Failure', 'Wi-Fi connection stopped working on my employee laptop and cannot connect to office router.')">
+                Wi-Fi Issue
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="populateSample('Database Deadlock', 'PostgreSQL database query is deadlocked and blocking customer checkout table.')">
+                Database Issue
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="populateSample('Phishing Security Alert', 'Received a suspicious email from external address claiming to be CEO asking for urgent wire transfer.')">
+                Phishing Alert
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="populateSample('Swollen Battery Danger', 'Laptop battery drains in 15 minutes and chassis is warped near the battery bay.')">
+                Swollen Battery
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Dynamic AI Classification Preview Widget -->
+          <div id="liveAiPreview" class="p-3 bg-light rounded-3 mb-4 border d-none">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="small fw-bold text-uppercase text-primary">
+                <i class="bi bi-cpu-fill me-1"></i> Real-Time AI Inference Preview:
+              </span>
+              <span class="badge bg-white text-secondary border small" id="liveLatency">&lt; 3ms</span>
+            </div>
+            <div class="row g-2 text-center mb-2">
+              <div class="col-4">
+                <small class="text-muted d-block" style="font-size: 0.72rem;">Category</small>
+                <span id="liveCategory" class="badge bg-primary mt-1">-</span>
+              </div>
+              <div class="col-4">
+                <small class="text-muted d-block" style="font-size: 0.72rem;">Priority</small>
+                <span id="livePriority" class="badge bg-warning text-dark mt-1">-</span>
+              </div>
+              <div class="col-4">
+                <small class="text-muted d-block" style="font-size: 0.72rem;">Sentiment</small>
+                <span id="liveSentiment" class="badge bg-secondary mt-1">-</span>
+              </div>
+            </div>
+            <div class="p-2 bg-white rounded border small mt-2">
+              <i class="bi bi-lightbulb-fill text-warning me-1"></i>
+              <strong class="text-dark">Instant Solution Match:</strong>
+              <span id="liveSolution" class="text-secondary d-block mt-1">-</span>
+            </div>
+          </div>
+
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary btn-lg fw-semibold shadow-sm" id="submitBtn">
+              <span id="btnText"><i class="bi bi-cpu me-1"></i> Submit Ticket & Run AI Analysis</span>
+              <span id="btnSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+            </button>
+            <a href="{{ url_for('employee_dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const descEl = document.getElementById('description');
+const countEl = document.getElementById('charCount');
+let debounceTimer = null;
+
+descEl.addEventListener('input', () => {
+  const len = descEl.value.length;
+  countEl.textContent = `${len} characters`;
+  
+  clearTimeout(debounceTimer);
+  if (len >= 12) {
+    debounceTimer = setTimeout(triggerLiveAnalysis, 350);
+  } else {
+    document.getElementById('liveAiPreview').classList.add('d-none');
+  }
+});
+
+function populateSample(title, desc) {
+  document.getElementById('title').value = title;
+  document.getElementById('description').value = desc;
+  countEl.textContent = `${desc.length} characters`;
+  triggerLiveAnalysis();
+}
+
+async function triggerLiveAnalysis() {
+  const text = descEl.value.trim();
+  if (text.length < 10) return;
+
+  try {
+    const res = await fetch('/api/predict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ description: text })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      document.getElementById('liveCategory').textContent = data.category;
+      document.getElementById('livePriority').textContent = data.priority;
+      document.getElementById('liveSentiment').textContent = data.sentiment;
+      document.getElementById('liveSolution').textContent = data.recommended_solution;
+      document.getElementById('liveAiPreview').classList.remove('d-none');
+    }
+  } catch (err) {
+    console.error('Live AI preview failed:', err);
+  }
+}
+
+document.getElementById('ticketForm').addEventListener('submit', () => {
+  document.getElementById('btnText').innerHTML = 'Processing NLP & ML Inference...';
+  document.getElementById('btnSpinner').classList.remove('d-none');
+  document.getElementById('submitBtn').disabled = true;
+});
+</script>
+{% endblock %}

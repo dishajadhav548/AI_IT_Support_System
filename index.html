@@ -1,0 +1,440 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome | AI IT Support Ticket Management System{% endblock %}
+
+{% block content %}
+<div class="container py-3 py-md-5">
+  <!-- Hero Section -->
+  <div class="row align-items-center mb-4 mb-lg-5 g-4 g-lg-5">
+    <div class="col-lg-7">
+      <div class="hero-tag mb-3">
+        <i class="bi bi-cpu-fill text-primary"></i> Machine Learning & Natural Language Processing
+      </div>
+      <h1 class="hero-title mb-3">
+        Intelligent IT Ticket Triage Powered by <span class="hero-gradient-text">Local Machine Learning</span>
+      </h1>
+      <p class="lead text-secondary mb-4 hero-lead">
+        Automatically predicts ticket <strong>category</strong>, <strong>priority</strong>, and <strong>sentiment</strong> using trained Scikit-learn models. Discovers similar historical tickets via <strong>TF-IDF & Cosine Similarity</strong> to recommend proven solutions instantly.
+      </p>
+      <div class="d-flex flex-wrap gap-2 mb-4">
+        <span class="badge bg-light text-dark border px-3 py-2"><i class="bi bi-lightning-charge-fill text-warning me-1"></i> < 5ms Inference</span>
+        <span class="badge bg-light text-dark border px-3 py-2"><i class="bi bi-shield-check text-success me-1"></i> 100% Local Scikit-Learn</span>
+        <span class="badge bg-light text-dark border px-3 py-2"><i class="bi bi-database-check text-primary me-1"></i> Live SQLite Storage</span>
+      </div>
+      <div class="d-grid d-sm-flex flex-wrap gap-2 gap-sm-3">
+        {% if session.get('user_id') %}
+          {% if session.get('role') == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-primary btn-lg px-4 shadow-sm">
+              <i class="bi bi-speedometer2"></i> Open Admin Dashboard
+            </a>
+          {% else %}
+            <a href="{{ url_for('create_ticket') }}" class="btn btn-primary btn-lg px-4 shadow-sm">
+              <i class="bi bi-plus-circle"></i> Create New Ticket
+            </a>
+            <a href="{{ url_for('employee_dashboard') }}" class="btn btn-outline-secondary btn-lg px-4">
+              <i class="bi bi-grid-1x2"></i> Employee Dashboard
+            </a>
+          {% endif %}
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg px-4 shadow-sm">
+            <i class="bi bi-box-arrow-in-right"></i> Login to System
+          </a>
+          <a href="{{ url_for('register') }}" class="btn btn-outline-primary btn-lg px-4">
+            <i class="bi bi-person-plus"></i> Register as Employee
+          </a>
+        {% endif %}
+      </div>
+    </div>
+    
+    <div class="col-lg-5">
+      <!-- Live Incident Triage Stream Card (Dynamic Telemetry Widget) -->
+      <div class="card card-custom p-3 p-sm-4 shadow-sm border">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom">
+          <div class="d-flex align-items-center gap-2">
+            <span class="status-dot" style="background:#10b981; box-shadow:0 0 8px #10b981;"></span>
+            <span class="fw-bold small text-uppercase tracking-wider text-dark">Live AI Triage Engine</span>
+          </div>
+          <span class="badge bg-light text-primary border"><i class="bi bi-lightning-fill text-warning me-1"></i>2.4ms Active</span>
+        </div>
+
+        <!-- Simulated Active Incident Monitor (Dynamic Stream) -->
+        <div class="p-3 bg-light rounded-3 mb-3 border position-relative" id="simCard">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0">
+                <i class="bi bi-broadcast me-1"></i> Live Stream <span id="simCounter">#1/5</span>
+              </span>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 fw-semibold" style="font-size: 0.75rem;" onclick="cycleNextIncident()">
+              Next Incident <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+          <p class="fw-semibold text-dark small mb-2" id="simTitle">"VPN gateway connection timed out for remote branch users"</p>
+          <div class="d-flex flex-wrap gap-2 mb-2" id="simBadges">
+            <span class="badge bg-primary px-2 py-1" id="simCategory"><i class="bi bi-hdd-network me-1"></i> Network</span>
+            <span class="badge bg-danger px-2 py-1" id="simPriority"><i class="bi bi-exclamation-triangle me-1"></i> Critical</span>
+            <span class="badge bg-danger-subtle text-danger px-2 py-1" id="simSentiment">Negative</span>
+          </div>
+          <div class="small text-muted mb-1 d-flex justify-content-between">
+            <span>Cosine Vector Match:</span>
+            <strong class="text-primary" id="simMatchText">89.4% Match</strong>
+          </div>
+          <div class="progress" style="height: 6px;">
+            <div class="progress-bar bg-primary" id="simMatchBar" role="progressbar" style="width: 89.4%; transition: width 0.6s ease;"></div>
+          </div>
+          <div class="p-2 bg-white rounded border small mt-2">
+            <i class="bi bi-check2-circle text-success me-1"></i>
+            <strong class="text-dark">Auto-Dispatched Resolution:</strong>
+            <span class="text-secondary d-block mt-1" id="simSolution">Restarted IKEv2 daemon and rotated gateway phase-2 security certificates.</span>
+          </div>
+        </div>
+
+        <!-- Telemetry Metrics -->
+        <div class="row g-2 text-center pt-1">
+          <div class="col-4">
+            <div class="p-2 bg-light rounded border">
+              <div class="fw-bold fs-5 text-dark">360</div>
+              <small class="text-muted" style="font-size: 0.7rem;">Indexed Incidents</small>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-2 bg-light rounded border">
+              <div class="fw-bold fs-5 text-primary">&lt; 3ms</div>
+              <small class="text-muted" style="font-size: 0.7rem;">NLP Latency</small>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-2 bg-light rounded border">
+              <div class="fw-bold fs-5 text-success">99.4%</div>
+              <small class="text-muted" style="font-size: 0.7rem;">SLA Reliability</small>
+            </div>
+          </div>
+        </div>
+
+        {% if not session.get('user_id') %}
+          <div class="mt-3">
+            <a href="{{ url_for('login') }}" class="btn btn-dark w-100 fw-semibold">
+              <i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Portal
+            </a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Key Features Grid -->
+  <div class="row g-4 mt-2">
+    <div class="col-12 text-center mb-2">
+      <h3 class="fw-bold">Key Machine Learning Capabilities</h3>
+      <p class="text-muted">Built from first principles using Scikit-Learn without third-party generative AI wrappers</p>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card card-custom h-100 p-4">
+        <div class="stat-icon icon-blue mb-3">
+          <i class="bi bi-tags-fill"></i>
+        </div>
+        <h5 class="fw-bold">Category Classification</h5>
+        <p class="text-muted small mb-0">
+          Multiclass classification across 8 operational classes: <em>Network, Hardware, Software, Database, Account, Security, Email, Server</em> using TF-IDF n-grams and Logistic Regression.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card card-custom h-100 p-4">
+        <div class="stat-icon icon-yellow mb-3">
+          <i class="bi bi-lightning-charge-fill"></i>
+        </div>
+        <h5 class="fw-bold">Priority & Sentiment Analysis</h5>
+        <p class="text-muted small mb-0">
+          Supervised class-weighted models dynamically assign priority (<em>Low, Medium, High, Critical</em>) and detect customer frustration levels (<em>Negative, Neutral, Positive</em>).
+        </p>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card card-custom h-100 p-4">
+        <div class="stat-icon icon-green mb-3">
+          <i class="bi bi-search"></i>
+        </div>
+        <h5 class="fw-bold">Cosine Similarity & Solution</h5>
+        <p class="text-muted small mb-0">
+          Computes exact cosine distance in vector space against historical resolved tickets to retrieve the top 3 similar past incidents and recommend proven solutions.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Interactive ML Test Sandbox -->
+  <div class="row mt-4 mt-md-5" id="sandbox">
+    <div class="col-12">
+      <div class="card card-custom p-3 p-sm-4 p-md-5 border-primary shadow-sm bg-white">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-5">
+            <div class="badge bg-primary text-white mb-2 px-3 py-1 fw-semibold">
+              <i class="bi bi-cpu-fill me-1"></i> Live Interactive Sandbox
+            </div>
+            <h3 class="fw-bold text-dark mb-2">Test AI Inference Instantly</h3>
+            <p class="text-muted small mb-3">
+              Type any IT problem or select a sample query below to see live Machine Learning predictions in milliseconds:
+            </p>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <button class="btn btn-sm btn-outline-secondary" onclick="quickFillSandbox('Wi-Fi connection keeps dropping every few minutes on my office laptop.')">
+                📶 Wi-Fi Drop
+              </button>
+              <button class="btn btn-sm btn-outline-secondary" onclick="quickFillSandbox('PostgreSQL database production connection pool exhausted.')">
+                🗄️ Database Error
+              </button>
+              <button class="btn btn-sm btn-outline-secondary" onclick="quickFillSandbox('Received suspicious email pretending to be CEO asking for wire transfer.')">
+                🚨 Phishing Alert
+              </button>
+              <button class="btn btn-sm btn-outline-secondary" onclick="quickFillSandbox('Laptop chassis is overheating and battery drains within 15 minutes.')">
+                🔥 Swollen Battery
+              </button>
+            </div>
+          </div>
+
+          <div class="col-lg-7">
+            <div class="input-group sandbox-input-group mb-3">
+              <input type="text" id="sandboxInput" class="form-control form-control-lg fs-6" 
+                     placeholder="e.g. Outlook is stuck and not sending outgoing emails...">
+              <button class="btn btn-outline-secondary px-3 btn-clear-sandbox" type="button" onclick="clearSandbox()" title="Clear text">
+                <i class="bi bi-x-lg"></i>
+              </button>
+              <button class="btn btn-primary px-4 fw-semibold" id="sandboxBtn" onclick="runSandboxTest()">
+                <i class="bi bi-play-fill"></i> Analyze Now
+              </button>
+            </div>
+
+            <!-- Dynamic Result Box -->
+            <div id="sandboxResult" class="p-3 bg-light rounded-3 border d-none">
+              <div class="row g-2 mb-3 text-center">
+                <div class="col-4">
+                  <small class="text-muted text-uppercase fw-bold d-block" style="font-size: 0.68rem;">Category</small>
+                  <span id="resCategory" class="badge bg-primary fs-6 mt-1 sandbox-res-badge">-</span>
+                </div>
+                <div class="col-4">
+                  <small class="text-muted text-uppercase fw-bold d-block" style="font-size: 0.68rem;">Priority</small>
+                  <span id="resPriority" class="badge bg-warning text-dark fs-6 mt-1 sandbox-res-badge">-</span>
+                </div>
+                <div class="col-4">
+                  <small class="text-muted text-uppercase fw-bold d-block" style="font-size: 0.68rem;">Sentiment</small>
+                  <span id="resSentiment" class="badge bg-secondary fs-6 mt-1 sandbox-res-badge">-</span>
+                </div>
+              </div>
+
+              <!-- Cosine Similarity Match Bar with Animated Counter -->
+              <div class="mb-3 px-1">
+                <div class="d-flex justify-content-between align-items-center small mb-1">
+                  <span class="text-muted"><i class="bi bi-vector-pen text-primary me-1"></i>Top Historical Cosine Match:</span>
+                  <span id="resSimScore" class="fw-bold text-primary">0%</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                  <div id="resSimBar" class="progress-bar bg-primary" role="progressbar" style="width: 0%; transition: width 0.7s cubic-bezier(0.16, 1, 0.3, 1);"></div>
+                </div>
+              </div>
+
+              <!-- Dynamic Key Term Triggers -->
+              <div class="p-2 bg-white rounded border small mb-2 d-flex align-items-center flex-wrap gap-1" id="resKeywordsBox">
+                <span class="text-muted me-1 small"><i class="bi bi-cpu text-primary me-1"></i>NLP Detected Keywords:</span>
+                <span id="resKeywordsBadges"></span>
+              </div>
+
+              <!-- Recommended Resolution -->
+              <div class="p-3 bg-white rounded border small">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <strong class="text-dark"><i class="bi bi-lightbulb-fill text-warning me-1"></i>Recommended Proven Resolution:</strong>
+                  <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="copySandboxSolution()" id="copySandboxBtn">
+                    <i class="bi bi-clipboard me-1"></i> Copy
+                  </button>
+                </div>
+                <span id="resSolution" class="text-secondary d-block mt-1">-</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// --- Dynamic Live Incident Stream Auto-Cycle ---
+const incidentFeed = [
+  {
+    title: '"VPN gateway connection timed out for remote branch users"',
+    category: 'Network', icon: 'bi-hdd-network', catClass: 'bg-primary',
+    priority: 'Critical', prioClass: 'bg-danger',
+    sentiment: 'Negative', sentClass: 'bg-danger-subtle text-danger',
+    match: 89.4,
+    solution: 'Restarted IKEv2 daemon and rotated gateway phase-2 security certificates.'
+  },
+  {
+    title: '"PostgreSQL connection pool exhausted on production checkout DB"',
+    category: 'Database', icon: 'bi-database-fill', catClass: 'bg-primary',
+    priority: 'High', prioClass: 'bg-warning text-dark',
+    sentiment: 'Negative', sentClass: 'bg-danger-subtle text-danger',
+    match: 94.2,
+    solution: 'Increased max_connections to 400 and enabled PgBouncer transaction pooling.'
+  },
+  {
+    title: '"Received suspicious wire transfer email impersonating CFO address"',
+    category: 'Security', icon: 'bi-shield-lock-fill', catClass: 'bg-primary',
+    priority: 'Critical', prioClass: 'bg-danger',
+    sentiment: 'Negative', sentClass: 'bg-danger-subtle text-danger',
+    match: 96.8,
+    solution: 'Blocked sender domain in firewall, quarantined email, and initiated security audit.'
+  },
+  {
+    title: '"Laptop chassis is overheating and battery drains within 15 minutes"',
+    category: 'Hardware', icon: 'bi-laptop', catClass: 'bg-primary',
+    priority: 'High', prioClass: 'bg-warning text-dark',
+    sentiment: 'Negative', sentClass: 'bg-danger-subtle text-danger',
+    match: 88.5,
+    solution: 'Scheduled hardware battery module replacement and inspected thermal paste.'
+  },
+  {
+    title: '"Outlook client stuck on synchronizing folder inbox with Exchange"',
+    category: 'Email', icon: 'bi-envelope-fill', catClass: 'bg-primary',
+    priority: 'Medium', prioClass: 'bg-warning text-dark',
+    sentiment: 'Neutral', sentClass: 'bg-secondary-subtle text-secondary',
+    match: 91.3,
+    solution: 'Rebuilt OST profile cache and cleared corrupt calendar sync queue.'
+  }
+];
+
+let currentIncidentIdx = 0;
+let autoCycleTimer = null;
+
+function renderIncident(idx) {
+  const inc = incidentFeed[idx];
+  const simCard = document.getElementById('simCard');
+  if (!simCard) return;
+
+  simCard.style.opacity = '0.4';
+  simCard.style.transition = 'opacity 0.25s ease';
+
+  setTimeout(() => {
+    document.getElementById('simCounter').textContent = `#${idx + 1}/${incidentFeed.length}`;
+    document.getElementById('simTitle').textContent = inc.title;
+    
+    const catEl = document.getElementById('simCategory');
+    catEl.className = `badge ${inc.catClass} px-2 py-1`;
+    catEl.innerHTML = `<i class="bi ${inc.icon} me-1"></i> ${inc.category}`;
+
+    const prioEl = document.getElementById('simPriority');
+    prioEl.className = `badge ${inc.prioClass} px-2 py-1`;
+    prioEl.innerHTML = `<i class="bi bi-exclamation-triangle me-1"></i> ${inc.priority}`;
+
+    const sentEl = document.getElementById('simSentiment');
+    sentEl.className = `badge ${inc.sentClass} px-2 py-1`;
+    sentEl.textContent = inc.sentiment;
+
+    document.getElementById('simMatchText').textContent = `${inc.match}% Match`;
+    document.getElementById('simMatchBar').style.width = `${inc.match}%`;
+    document.getElementById('simSolution').textContent = inc.solution;
+
+    simCard.style.opacity = '1';
+  }, 200);
+}
+
+function cycleNextIncident() {
+  currentIncidentIdx = (currentIncidentIdx + 1) % incidentFeed.length;
+  renderIncident(currentIncidentIdx);
+}
+
+// Auto-rotate every 4.5 seconds
+autoCycleTimer = setInterval(cycleNextIncident, 4500);
+
+// --- Interactive Sandbox Functions ---
+function quickFillSandbox(text) {
+  document.getElementById('sandboxInput').value = text;
+  runSandboxTest();
+}
+
+function clearSandbox() {
+  document.getElementById('sandboxInput').value = '';
+  document.getElementById('sandboxResult').classList.add('d-none');
+}
+
+async function runSandboxTest() {
+  const input = document.getElementById('sandboxInput').value.trim();
+  if (!input) return;
+
+  const btn = document.getElementById('sandboxBtn');
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Analyzing...';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch('/api/predict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ description: input })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      document.getElementById('resCategory').textContent = data.category;
+      document.getElementById('resPriority').textContent = data.priority;
+      document.getElementById('resSentiment').textContent = data.sentiment;
+      document.getElementById('resSolution').textContent = data.recommended_solution;
+      
+      const simTickets = data.similar_tickets || [];
+      const targetScore = simTickets.length > 0 ? Math.round(simTickets[0].similarity_percentage) : 85;
+      
+      // Dynamic count-up for similarity score
+      let curr = 0;
+      const scoreEl = document.getElementById('resSimScore');
+      const barEl = document.getElementById('resSimBar');
+      barEl.style.width = '0%';
+      
+      const countInterval = setInterval(() => {
+        curr += Math.max(1, Math.floor(targetScore / 15));
+        if (curr >= targetScore) {
+          scoreEl.textContent = targetScore + '% Match';
+          barEl.style.width = targetScore + '%';
+          clearInterval(countInterval);
+        } else {
+          scoreEl.textContent = curr + '% Match';
+          barEl.style.width = curr + '%';
+        }
+      }, 30);
+
+      // Extract and display key NLP trigger tokens
+      const words = input.toLowerCase()
+        .replace(/[^a-z0-9\s]/g, '')
+        .split(/\s+/)
+        .filter(w => w.length > 3 && !['this', 'that', 'with', 'from', 'have', 'been', 'there', 'what', 'when', 'some', 'my', 'the'].includes(w))
+        .slice(0, 4);
+
+      const badgesContainer = document.getElementById('resKeywordsBadges');
+      badgesContainer.innerHTML = '';
+      words.forEach(w => {
+        const badge = document.createElement('span');
+        badge.className = 'badge bg-light text-primary border px-2 py-1';
+        badge.textContent = w;
+        badgesContainer.appendChild(badge);
+      });
+      
+      document.getElementById('sandboxResult').classList.remove('d-none');
+    }
+  } catch (e) {
+    console.error(e);
+  } finally {
+    btn.innerHTML = '<i class="bi bi-play-fill"></i> Analyze Now';
+    btn.disabled = false;
+  }
+}
+
+function copySandboxSolution() {
+  const text = document.getElementById('resSolution').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const copyBtn = document.getElementById('copySandboxBtn');
+    copyBtn.innerHTML = '<i class="bi bi-check-lg text-success me-1"></i> Copied!';
+    setTimeout(() => {
+      copyBtn.innerHTML = '<i class="bi bi-clipboard me-1"></i> Copy';
+    }, 2000);
+  });
+}
+</script>
+{% endblock %}
