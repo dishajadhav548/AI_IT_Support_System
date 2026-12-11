@@ -369,7 +369,7 @@ python -m unittest discover tests
 
 ---
 
-## 15. MCA Viva Preparation & Q&A
+## 15. Preparation & Q&A
 
 ### Q1: Why did you use TF-IDF instead of simple Bag of Words (CountVectorizer)?
 > **Answer:** CountVectorizer only counts word occurrences, which allows common words to dominate. **TF-IDF (Term Frequency-Inverse Document Frequency)** penalizes terms that appear across many documents (like *"issue"*, *"computer"*) while elevating terms that are uniquely descriptive for a specific category (like *"deadlock"*, *"phishing"*, *"vlan"*, *"swollen"*).
@@ -403,4 +403,4 @@ python -m unittest discover tests
 
 ---
 
-**Developed for MCA 2nd-Year Machine Learning Project Demonstration.**
+
