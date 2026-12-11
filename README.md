@@ -27,7 +27,7 @@ The system automates helpdesk ticket triaging by extracting NLP features from pr
 12. [Application Screens & User Workflows](#12-application-screens--user-workflows)
 13. [Actual Model Evaluation & Comparison Results](#13-actual-model-evaluation--comparison-results)
 14. [Testing Suite](#14-testing-suite)
-15. [MCA Viva Preparation & Q&A](#15-mca-viva-preparation--qa)
+15. [Preparation & Q&A](preparation--qa)
 16. [Project Limitations](#16-project-limitations)
 17. [Future Scope](#17-future-scope)
 
