@@ -6,7 +6,7 @@
 [![Database](https://img.shields.io/badge/Database-SQLite3-lightgrey.svg)](https://www.sqlite.org/)
 [![UI](https://img.shields.io/badge/UI-Bootstrap%205%20%2B%20Chart.js-purple.svg)](https://getbootstrap.com/)
 
-An enterprise-grade, end-to-end Machine Learning and Natural Language Processing (NLP) web application designed and built for an **MCA (Master of Computer Applications) 2nd-Year Capstone Project**. 
+An enterprise-grade, end-to-end Machine Learning and Natural Language Processing (NLP) web application designed and built for a Capstone Project**. 
 
 The system automates helpdesk ticket triaging by extracting NLP features from problem descriptions to classify **Category**, **Priority**, and **Sentiment** using trained supervised models, and leverages **TF-IDF & Cosine Similarity** to match similar historical tickets and recommend proven resolutions without relying on black-box generative AI APIs.
 
